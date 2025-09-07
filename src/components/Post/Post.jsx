@@ -5,29 +5,53 @@ export default function Post() {
   const { id } = useParams();
   const navigator = useNavigate();
   const [post, setPost] = useState(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const getPost = async () => {
-      const response = await fetch(`http://localhost:7070/posts/${id}`);
-      const data = await response.json();
-      setPost(data.post);
+      try {
+        const response = await fetch(`http://localhost:7070/posts/${id}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(`HTTP error!`);
+        }
+
+        setPost(data.post);
+      } catch (error) {
+        console.error("Произошла ошибка:", error.message);
+        setError(true);
+      }
     };
 
     getPost();
   }, [id]);
 
   async function handleDelete() {
-    const response = await fetch(`http://localhost:7070/posts/${id}`, {
-      method: "DELETE",
-    });
-    if(response.ok){
-      navigator('/');
+    try {
+      const response = await fetch(`http://localhost:7070/posts/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error!`);
+      }
+
+      if (response.ok) {
+        navigator("/");
+      }
+    } catch (error) {
+      console.error("Произошла ошибка:", error.message);
+      setError(true);
     }
+  }
+  if (error) {
+    return <h1>Ошибка запроса на сервер</h1>;
   }
 
   return (
     <div className="post_card">
-      <button onClick={()=> navigator(-1)}>назад</button>
+      <button onClick={() => navigator(-1)}>назад</button>
       <p>Дата создания: {new Date(post?.created).toLocaleDateString()}</p>
       <h2>{post?.avtor}</h2>
       <p>{post?.content}</p>
